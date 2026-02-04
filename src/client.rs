@@ -1,6 +1,6 @@
 use super::http::{BaseHttpClient, Headers, HttpClient, Query};
-use reqwest::header;
 use regex::Regex;
+use reqwest::header;
 use serde_json::Value;
 
 use crate::{errors::ClientError, ClientResult, API_BASE_URL, DEFAULT_USER_AGENT};
@@ -13,7 +13,6 @@ pub struct SoundCloudClient {
 }
 
 impl SoundCloudClient {
-
     pub async fn default() -> ClientResult<Self> {
         Self::new(None, None).await
     }
@@ -31,14 +30,14 @@ impl SoundCloudClient {
             Some(id) => id,
             None => Self::generate_client_id().await?,
         };
-        
+
         let mut instance = SoundCloudClient {
             http_client,
             client_id,
             auth_token: None,
             authorization: None,
         };
-        
+
         instance.set_auth_token(auth_token);
         Ok(instance)
     }
@@ -50,7 +49,10 @@ impl SoundCloudClient {
     /// Get the default headers for the requests
     fn get_headers(&self) -> Headers {
         let mut headers = Headers::new();
-        headers.insert(header::USER_AGENT.to_string(), DEFAULT_USER_AGENT.to_string());
+        headers.insert(
+            header::USER_AGENT.to_string(),
+            DEFAULT_USER_AGENT.to_string(),
+        );
         if let Some(ref authorization) = self.authorization {
             headers.insert(header::AUTHORIZATION.to_string(), authorization.to_string());
         }
@@ -85,14 +87,25 @@ impl SoundCloudClient {
     pub async fn api_get(&self, url: &str, query_params: Query) -> ClientResult<String> {
         let url = self.get_url(url);
         let headers = self.get_headers();
-        Ok(self.http_client.get(&url, Some(&headers), &self.get_params(query_params)).await?)
+        Ok(self
+            .http_client
+            .get(&url, Some(&headers), &self.get_params(query_params))
+            .await?)
     }
 
     /// Convenience method to send POST requests related to an endpoint in the API.
-    pub async fn api_post(&self, url: &str, query_params: Query, body: &Value) -> ClientResult<String> {
+    pub async fn api_post(
+        &self,
+        url: &str,
+        query_params: Query,
+        body: &Value,
+    ) -> ClientResult<String> {
         let url = self.get_url(url);
         let headers = self.get_headers();
-        Ok(self.http_client.post(&url, Some(&headers), &self.get_params(query_params), body).await?)
+        Ok(self
+            .http_client
+            .post(&url, Some(&headers), &self.get_params(query_params), body)
+            .await?)
     }
 
     /// Convenience method to send PUT requests related to an endpoint in the API.
@@ -132,28 +145,26 @@ impl SoundCloudClient {
         let text = http_client
             .get("https://soundcloud.com", None, &Query::new())
             .await?;
-        
-        let asset_regex = Regex::new("src=\"(https://a-v2.sndcdn.com/assets/0-[^.]+.js)\"")
+
+        let script_regex = Regex::new(r#"https?://[^\s"]+\.js"#)
             .map_err(|_| ClientError::ClientIDGenerationFailed)?;
-        let client_id_regex = Regex::new("client_id:\"([^\"]+)\"")
+        let client_id_regex = Regex::new(r#"client_id[:=]"?(\w{32})"#)
             .map_err(|_| ClientError::ClientIDGenerationFailed)?;
-        
-        let asset_url = asset_regex
-            .captures(&text)
-            .and_then(|caps| caps.get(1))
-            .map(|m| m.as_str().to_string())
-            .ok_or(ClientError::ClientIDGenerationFailed)?;
-        
-        let text = http_client
-            .get(&asset_url, None, &Query::new())
-            .await?;
-        
-        let client_id = client_id_regex
-            .captures(&text)
-            .and_then(|caps| caps.get(1))
-            .map(|m| m.as_str().to_string())
-            .ok_or(ClientError::ClientIDGenerationFailed)?;
-        
-        Ok(client_id)
+
+        for url in script_regex
+            .find_iter(&text)
+            .map(|mat| mat.as_str().to_string())
+        {
+            if let Ok(script_text) = http_client.get(&url, None, &Query::new()).await {
+                if let Some(client_id_caps) = client_id_regex.captures(&script_text) {
+                    if let Some(client_id_match) = client_id_caps.get(1) {
+                        let client_id = client_id_match.as_str().to_string();
+                        return Ok(client_id);
+                    }
+                }
+            }
+        }
+
+        Err(ClientError::ClientIDGenerationFailed)
     }
 }

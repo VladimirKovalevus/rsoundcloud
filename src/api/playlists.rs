@@ -42,11 +42,22 @@ impl PlaylistsApi for SoundCloudClient {
             TrackType::Mini(t) => t.id,
         }).collect::<Vec<_>>();
         
-        let mut tracks: Vec<Track> = Vec::new();
+        let mut tracks_vec: Vec<Track> = Vec::new();
         for chunk in track_ids.chunks(50) {
             let chunk_tracks = self.get_tracks(chunk.to_vec(), None, None).await?;
-            tracks.extend(chunk_tracks);
+            tracks_vec.extend(chunk_tracks);
         } 
+
+        let tracks_map: std::collections::HashMap<u64, Track> = tracks_vec
+            .into_iter()
+            .map(|t| (t.track.id, t))
+            .collect();
+
+        let tracks = track_ids
+            .iter()
+            .filter_map(|id| tracks_map.get(id).cloned())
+            .collect();
+
         Ok(tracks)   
     }
     
