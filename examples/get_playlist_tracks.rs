@@ -1,4 +1,4 @@
-use rsoundcloud::{PlaylistsApi, ResourceId, SoundCloudClient};
+use rsoundcloud::{PlaylistsApi, ResourceId, SoundCloudClient, TracksApi};
 use std::env;
 
 #[tokio::main]
@@ -32,6 +32,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("Successfully fetched {} tracks:", tracks.len());
             for (i, track) in tracks.iter().enumerate() {
                 println!("{}. {} - {}", i + 1, track.user.username, track.track.title);
+                println!("   Transcodings:");
+                for (j, transcoding) in track.track.media.transcodings.iter().enumerate() {
+                    let stream_url = match client.get_stream_url(&transcoding.url).await {
+                        Ok(url) => url,
+                        Err(e) => format!("Error: {}", e),
+                    };
+                    println!(
+                        "     [{}] protocol: {}, mime: {}, stream_url: {}",
+                        j,
+                        transcoding.format.protocol,
+                        transcoding.format.mime_type,
+                        stream_url
+                    );
+                }
+                println!();
             }
         }
         Err(e) => {
