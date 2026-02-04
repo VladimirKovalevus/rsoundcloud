@@ -68,6 +68,9 @@ impl SoundCloudClient {
 
     /// Concat the base URL with the endpoint URL
     fn get_url(&self, url: &str) -> String {
+        if url.starts_with("http://") || url.starts_with("https://") {
+            return url.to_string();
+        }
         let mut base = API_BASE_URL.to_string();
         if !base.ends_with('/') && !url.starts_with('/') {
             base.push('/');
