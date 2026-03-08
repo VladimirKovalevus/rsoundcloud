@@ -12,6 +12,7 @@ pub struct BasicUser {
     pub full_name: String,
     pub id: u64,
     pub kind: String,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub last_modified: DateTime<Utc>,
     pub last_name: String,
     pub permalink: String,
@@ -33,6 +34,7 @@ pub struct User {
     #[serde(flatten)]
     pub user: BasicUser,
     pub comments_count: i32,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub created_at: DateTime<Utc>,
     pub creator_subscriptions: Vec<CreatorSubscription>,
     pub creator_subscription: CreatorSubscription,
@@ -68,6 +70,7 @@ pub struct UserEmail {
     pub confirmed: bool,
     pub id: u64,
     pub kind: String,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub last_modified: DateTime<Utc>,
     pub primary: bool,
     pub urn: String,

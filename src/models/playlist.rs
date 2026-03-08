@@ -8,6 +8,7 @@ use super::{track::{BasicTrack, MiniTrack}, user::{BasicUser, User}};
 pub struct BaseAlbumPlaylist {
     // Base item fields
     pub artwork_url: Option<String>,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub created_at: DateTime<Utc>,
     pub description: Option<String>,
     pub duration: i32,
@@ -16,6 +17,7 @@ pub struct BaseAlbumPlaylist {
     pub id: u64,
     pub kind: String,
     pub label_name: Option<String>,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub last_modified: DateTime<Utc>,
     pub license: Option<String>,
     pub likes_count: Option<i32>,
@@ -62,10 +64,12 @@ pub struct BasicAlbumPlaylist {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AlbumPlaylistNoTracks {
     pub artwork_url: Option<String>,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub created_at: DateTime<Utc>,
     pub duration: i32,
     pub id: u64,
     pub kind: String,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub last_modified: DateTime<Utc>,
     pub likes_count: Option<i32>,
     pub managed_by_feeds: bool,
@@ -83,6 +87,7 @@ pub struct AlbumPlaylistNoTracks {
     pub is_album: bool,
     pub published_at: Option<DateTime<Utc>>,
     pub release_date: Option<String>,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub display_date: DateTime<Utc>,
     pub user: BasicUser,
 }

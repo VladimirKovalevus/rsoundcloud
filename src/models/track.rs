@@ -11,6 +11,7 @@ use super::{user::{BasicUser, UltraBasicUser}, visual::Visuals};
 pub struct BaseTrack {
     // Base item fields
     pub artwork_url: Option<String>,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub created_at: DateTime<Utc>,
     pub description: Option<String>,
     pub duration: i32,
@@ -19,6 +20,7 @@ pub struct BaseTrack {
     pub id: u64,
     pub kind: String,
     pub label_name: Option<String>,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub last_modified: DateTime<Utc>,
     pub license: Option<String>,
     pub likes_count: Option<i32>,
@@ -104,6 +106,7 @@ pub struct CommentTrack {
     pub caption: Option<String>,
     pub id: u64,
     pub kind: String,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub last_modified: DateTime<Utc>,
     pub permalink: String,
     pub permalink_url: String,
@@ -116,6 +119,7 @@ pub struct CommentTrack {
     pub user_id: u64,
     pub full_duration: i32,
     pub duration: i32,
+    #[serde(deserialize_with = "crate::utils::serde_helpers::deserialize_null_as_default")]
     pub display_date: DateTime<Utc>,
     pub media: Media,
     pub station_urn: Option<String>,
